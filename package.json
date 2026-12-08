@@ -1,0 +1,57 @@
+{
+  "name": "dsh-prompt-injector",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "DeepSeek Harness 0.2.x 纯运行时本地提示词注入与规则集管理插件（零 ASAR 修改，热生效，原生主题设置页 UI）",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "system-prompt",
+    "prompt-injector",
+    "rules"
+  ],
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KarIMarx/dsh_injector.git"
+  },
+  "homepage": "https://github.com/KarIMarx/dsh_injector#readme",
+  "bugs": {
+    "url": "https://github.com/KarIMarx/dsh_injector/issues"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "KarIMarx",
+  "license": "MIT"
+}

@@ -1,0 +1,13 @@
+# dsh-prompt-injector 组合包补丁
+# 仅挂载纯运行时插件，不修改官方安装目录与 app.asar，支持禁用/卸载即恢复。
+- insert:
+    - id: prompt-injector
+      name: 'dsh-prompt-injector'
+      config:
+        enabled: true
+        injectMode: fallback
+        order: 5000
+        postOrder: 5100
+        stripDefaultIdentity: false
+        penetrateComplete: true
+        verbose: false
