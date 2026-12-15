@@ -2,10 +2,10 @@
 
 # 🧩 dsh-prompt-injector
 
-**DeepSeek Harness `0.2.2+` 纯运行时系统提示词注入与规则集管理插件**
+**DeepSeek Harness `0.2.x / 0.3.x` 纯运行时系统提示词注入与规则集管理插件**
 
 [![CI](https://github.com/KarIMarx/dsh_injector/actions/workflows/test.yml/badge.svg)](https://github.com/KarIMarx/dsh_injector/actions/workflows/test.yml)
-[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5-4176e6)](https://github.com/KarIMarx/dsh_injector)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x%20%7C%200.3.x-4176e6)](https://github.com/KarIMarx/dsh_injector)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-3fb97a)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-informational)](./package.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
@@ -19,7 +19,7 @@
 ---
 
 > [!NOTE]
-> **版本兼容性**：已在 **DeepSeek Harness `0.2.2-rc.5`**（Desktop / Web / Headless）实测通过。由于 DSH 仍处于 `0.2.x` 快速迭代期，若后续版本调整了 `dsh-system-prompt` 或设置页 Slot 契约，可能需要同步跟进适配。
+> **版本兼容性**：同时兼容 **DeepSeek Harness `0.2.x` 与 `0.3.x`**（支持 `0.3.x` Desktop `dsh-app://app/` 协议与 `assembly.systemUpdates()` 模型，兼容 Web 与 Headless 模式）。由于 DSH 仍在快速迭代期，若后续版本调整了 `dsh-system-prompt` 或设置页 Slot 契约，可能需要同步跟进适配。
 
 ---
 
