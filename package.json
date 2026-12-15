@@ -2,7 +2,7 @@
   "name": "dsh-prompt-injector",
   "version": "1.0.0",
   "type": "module",
-  "description": "DeepSeek Harness 0.2.x 纯运行时本地提示词注入与规则集管理插件（零 ASAR 修改，热生效，原生主题设置页 UI）",
+  "description": "DeepSeek Harness 0.2.x / 0.3.x 纯运行时本地提示词注入与规则集管理插件（零 ASAR 修改，热生效，原生主题设置页 UI）",
   "keywords": [
     "dsh",
     "dsh-plugin",

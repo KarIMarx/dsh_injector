@@ -402,3 +402,156 @@ test("Client UI：可被 __ModuleLoader__ 正确加载并注册 settings.section
   );
   assert.equal(registeredSlots[0].meta.id, "prompt-injector");
 });
+
+test("0.3.x 适配：assembly.systemUpdates() 穿透 complete:true 与诊断一致性", async () => {
+  const tmp = makeTempDir();
+  try {
+    const store = createPromptStore({ dataDir: tmp });
+    const ctx = createMockCordisContext();
+
+    // 模拟 0.3.x 的 systemPrompt.assemble()：返回锁定了 renderedSections 的 systemUpdates(retry)
+    const origMockAssemble = ctx.systemPrompt.assemble;
+    ctx.systemPrompt.assemble = async function (context = {}) {
+      const base = await origMockAssemble.call(this, context);
+      const captured = base.sections.map((s) => ({ ...s }));
+      return {
+        ...base,
+        systemUpdates() {
+          const content = captured.map((s) => ({ type: "text", text: s.text }));
+          const sectionsMeta = captured.map((s, idx) => ({
+            name: s.name,
+            order: s.order ?? 0,
+            state: "active",
+            contentIndex: idx,
+          }));
+          return [
+            {
+              message: {
+                role: "system",
+                content,
+                source: { kind: "system-prompt", sections: sectionsMeta },
+              },
+              intent: { surfaceOp: "append" },
+            },
+          ];
+        },
+      };
+    };
+
+    const handle = installPromptInjector(ctx, store);
+    await store.savePrompt("0.3.0 主提示词注入验证");
+    await store.saveSettings({
+      enabled: true,
+      order: -500,
+      postOrder: 10500,
+      postPrompt: "0.3.0 后置约束",
+      penetrateComplete: true,
+    });
+
+    const disposeExclusive = ctx.systemPrompt.section({
+      name: "exclusive:persona",
+      order: 10,
+      complete: true,
+      text: "Exclusive persona only.",
+    });
+
+    // 1. 开启 penetrateComplete：systemUpdates() 应同时产出主提示词（头部）、独占段与后置约束（尾部）
+    const assembled = await ctx.systemPrompt.assemble({ session: {} });
+    const updates = assembled.systemUpdates(false);
+    assert.equal(updates.length, 1);
+    const texts = updates[0].message.content.map((b) => b.text);
+    assert.equal(texts[0], "0.3.0 主提示词注入验证");
+    assert.equal(texts[1], "Exclusive persona only.");
+    assert.equal(texts[2], "0.3.0 后置约束");
+    assert.deepEqual(
+      updates[0].message.source.sections.map((s) => ({ name: s.name, idx: s.contentIndex })),
+      [
+        { name: MAIN_SECTION_NAME, idx: 0 },
+        { name: "exclusive:persona", idx: 1 },
+        { name: POST_SECTION_NAME, idx: 2 },
+      ],
+    );
+
+    // 2. 关闭 penetrateComplete：不应穿透，且诊断面板也不应误报已注入
+    await store.saveSettings({ penetrateComplete: false });
+    const noPenetrate = await ctx.systemPrompt.assemble({ session: {} });
+    const updatesOff = noPenetrate.systemUpdates(false);
+    assert.deepEqual(
+      updatesOff[0].message.content.map((b) => b.text),
+      ["Exclusive persona only."],
+    );
+    const diag = handle.getLastDiagnostic();
+    assert.equal(diag.sections.some((s) => s.injectedByPlugin), false, "未穿透时诊断面板不应误报");
+
+    disposeExclusive();
+    ctx.disposeAll();
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("0.3.x 适配：Desktop dsh-app://app/ 协议优先走相对路径并附带 credentials 与会话 Token", async () => {
+  const clientCode = fs.readFileSync(path.join(ROOT, "lib", "client.js"), "utf8");
+  let loadedEntry = null;
+  const fetchCalls = [];
+
+  const sandbox = {
+    window: {
+      location: { protocol: "dsh-app:", origin: "dsh-app://app" },
+      __DSH_TRANSPORT__: { ownsHost: true, streamBaseUrl: "http://127.0.0.1:59461" },
+      [TOKEN_GLOBAL_NAME]: "abc123token",
+      __ModuleLoader__: {
+        load(entry) {
+          loadedEntry = entry;
+        },
+      },
+    },
+    fetch: async (url, init) => {
+      fetchCalls.push({ url, init });
+      return {
+        ok: true,
+        status: 200,
+        statusText: "OK",
+        text: async () => JSON.stringify({ ok: true, settings: { enabled: true }, effective: {} }),
+      };
+    },
+    URL,
+    AbortController,
+    console,
+    setTimeout,
+    clearTimeout,
+  };
+
+  vm.runInNewContext(clientCode, sandbox);
+
+  // 用最小化 React 桩触发 SettingsRoot 的 useEffect(loadStatus)
+  const fakeReact = {
+    createElement: (type, props, ...children) => ({ type, props, children }),
+    useState: (v) => [typeof v === "function" ? v() : v, () => {}],
+    useEffect: (fn) => fn(),
+    useCallback: (fn) => fn,
+    useRef: (v) => ({ current: v }),
+  };
+  const mod = loadedEntry.factory(() => fakeReact);
+  let SettingsRootComp = null;
+  mod.apply({
+    effect: (fn) => fn(),
+    locale: { register: () => {}, bind: () => (k) => k },
+    slots: {
+      inject: (_n, cb) => cb(),
+      register: (meta, Comp) => {
+        if (meta.name === "settings.section") SettingsRootComp = Comp;
+      },
+    },
+  });
+
+  assert.ok(SettingsRootComp, "应注册 SettingsRoot 组件");
+  SettingsRootComp();
+  // 等待异步 fetch 执行完成
+  await new Promise((r) => setTimeout(r, 20));
+
+  assert.ok(fetchCalls.length >= 1, "应发起状态请求");
+  assert.equal(fetchCalls[0].url, "/prompt-injector/status", "dsh-app:// 下必须优先请求相对路径以走主进程 Cookie 代理");
+  assert.equal(fetchCalls[0].init.credentials, "same-origin");
+  assert.equal(fetchCalls[0].init.headers[TOKEN_HEADER], "abc123token");
+});
