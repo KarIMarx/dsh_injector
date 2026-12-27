@@ -2,10 +2,10 @@
 
 # 🧩 dsh-prompt-injector
 
-**DeepSeek Harness `0.2.x / 0.3.x` 纯运行时系统提示词注入与规则集管理插件**
+**DeepSeek Harness `0.2.x / 0.3.x / 0.4.x` 纯运行时系统提示词注入与规则集管理插件**
 
 [![CI](https://github.com/KarIMarx/dsh_injector/actions/workflows/test.yml/badge.svg)](https://github.com/KarIMarx/dsh_injector/actions/workflows/test.yml)
-[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x%20%7C%200.3.x-4176e6)](https://github.com/KarIMarx/dsh_injector)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x%20%7C%200.3.x%20%7C%200.4.x-4176e6)](https://github.com/KarIMarx/dsh_injector)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-3fb97a)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-informational)](./package.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
@@ -19,7 +19,7 @@
 ---
 
 > [!NOTE]
-> **版本兼容性**：同时兼容 **DeepSeek Harness `0.2.x` 与 `0.3.x`**（支持 `0.3.x` Desktop `dsh-app://app/` 协议与 `assembly.systemUpdates()` 模型，兼容 Web 与 Headless 模式）。由于 DSH 仍在快速迭代期，若后续版本调整了 `dsh-system-prompt` 或设置页 Slot 契约，可能需要同步跟进适配。
+> **版本兼容性**：同时兼容 **DeepSeek Harness `0.2.x`、`0.3.x` 与 `0.4.x`（已在 `0.4.0-rc.1` 验证）**（支持 `0.3.x+` Desktop `dsh-app://app/` 协议与 `assembly.systemUpdates()` 模型，兼容 Web 与 Headless 模式）。由于 DSH 仍在快速迭代期，若后续版本调整了 `dsh-system-prompt` 或设置页 Slot 契约，可能需要同步跟进适配。
 
 ---
 
@@ -176,7 +176,7 @@ dsh plugin add git+https://github.com/KarIMarx/dsh_injector.git
 ```text
 dsh-prompt-injector/
 ├── .github/workflows/test.yml  # GitHub Actions 自动化单元测试（Node 20 & 22）
-├── package.json                # DSH 0.2.2 双面插件清单（bundle + web client）
+├── package.json                # DSH 双面插件清单（bundle + web client）
 ├── cordis.patch.yml            # 默认 Cordis 挂载条目与初始配置
 ├── lib/
 │   ├── index.js                # 宿主侧 Cordis 入口（systemPrompt + 按需 webServer + index-inject）
